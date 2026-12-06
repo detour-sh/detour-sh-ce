@@ -29,6 +29,11 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Repository rules (pins, permissions, secrets, personal data)
+        run: |
+          python -B -m unittest discover -s scripts
+          python scripts/check_repo.py
+
       - name: Install the MCP library
         run: python -m pip install --require-hashes -r app/requirements.txt
 
