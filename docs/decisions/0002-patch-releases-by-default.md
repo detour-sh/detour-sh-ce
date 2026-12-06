@@ -16,7 +16,7 @@ make our own.
 
 - **Every release is a patch by default:** 0.3.1, 0.3.2 and so on. That covers fixes, small
   features, UI changes, docs and dependency updates.
-- **A minor release (0.x.0) needs the owner's say-so.** A contributor or agent can suggest
+- **A minor release (0.x.0) needs a maintainer's say-so.** A contributor or agent can suggest
   one, with the reason, when a release:
   - renames or removes an MCP tool or one of its inputs,
   - changes the export or import format,
@@ -24,8 +24,8 @@ make our own.
   - adds a schema migration (after one, the older release won't start on that data), or
   - adds a set of features big enough to announce.
 
-  The owner decides. Nobody bumps the minor number on their own.
-- **1.0 is the owner's call.** It promises that the MCP tools, the data format and the
+  A maintainer decides. Nobody bumps the minor number on their own.
+- **1.0 is the maintainers' call.** It promises that the MCP tools, the data format and the
   configuration stay stable.
 - **Batch changes.** Merged work collects under `[Unreleased]` in `CHANGELOG.md`, and merging
   a pull request doesn't start a release. Release when users have something worth taking, at
@@ -37,7 +37,7 @@ make our own.
 ## Consequences
 
 - Version numbers grow slowly, and a minor bump tells users to read the notes.
-- A patch release can add a schema migration if the owner doesn't want a minor for it. The
+- A patch release can add a schema migration if the maintainers don't want a minor for it. The
   release notes must then say that going back to an earlier patch won't work.
 - The run on the tag repeats the check, so a tag pushed by hand can't skip it, and a
   hand-pushed minor or major tag won't publish. A bad tag pushed by hand stays, because
