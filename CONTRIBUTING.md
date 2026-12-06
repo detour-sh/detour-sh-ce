@@ -10,6 +10,23 @@ Thanks for helping improve Detour Community Edition.
 - For security issues, follow [SECURITY.md](SECURITY.md) instead of opening an
   issue.
 
+## Commits
+
+Write the commit message for someone reading the project's history: a short
+imperative summary, then why. Commit with your GitHub no-reply address if you
+don't want your own address public. Before you push, run:
+
+```bash
+python -B -m unittest discover -s scripts
+python scripts/check_repo.py
+```
+
+## Releases
+
+Maintainers release from the **Actions** tab with `_manual:release`. Merging a
+pull request never publishes anything. How releases are made and checked:
+[docs/RELEASES.md](docs/RELEASES.md).
+
 ## Reporting bugs
 
 Use the bug report form. Fill in every field and tick the confirmations. Reports

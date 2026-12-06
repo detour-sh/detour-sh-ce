@@ -6,6 +6,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- Releases come only from a version tag on a commit that is already on `main`. The release workflow
+  now stops if the tagged commit is not on `main`, verifies the image, SBOM and checksum signatures
+  the way a user would before it creates the release, and no longer pushes the moving `latest` and
+  `0.3`-style image tags. Pin a version or a digest.
+- CI runs `scripts/check_repo.py` on every change. It fails on an action not pinned to a commit SHA, a
+  base image not pinned to a digest, missing read-only workflow permissions, `pull_request_target`, a
+  download piped to a shell, a committed secret, a personal email address, or a private chat or
+  session link. `scripts/test_release_workflow.py` keeps the release safety steps from being removed.
+- Dependabot waits seven days after a version is published before proposing a routine update.
+
+### Documentation
+
+- `docs/RELEASES.md`: what a release contains, what is never published, and how to check one.
+  Decision `0003`: releases come only from reviewed tags. `SECURITY.md` now lists what Detour will
+  never do and how the build is protected.
+
 ## [0.3.0] - 2026-11-14
 
 ### Security

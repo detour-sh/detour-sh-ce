@@ -1,10 +1,21 @@
 name: "_manual:release"
 
+# Publishes a signed container image and a GitHub release. Nothing else in this
+# repository publishes anything: pull requests and pushes to main only build and test.
+#
 # Two ways in:
-#   - Push a v*.*.* tag.
-#   - Run this workflow by hand on main with a version, such as 0.2.0. The `tag`
+#   - Run this workflow by hand on main with a version, such as 0.3.1. The `tag`
 #     job tags that commit and starts this workflow again on the tag, so the
 #     signature identity is the same as for a pushed tag.
+#   - Push a v*.*.* tag. It gets the same checks.
+#
+# Rules (docs/RELEASES.md):
+#   - The tagged commit must already be on main, so only reviewed code is released.
+#   - The version must be the next patch unless a minor or major is asked for
+#     (docs/decisions/0002-patch-releases-by-default.md).
+#   - No build cache, no stored secrets: the built-in token and a short-lived
+#     signing identity only.
+#   - No moving tags such as `latest`. Users pin a version or a digest.
 on:
   push:
     tags: ["v*.*.*"]
@@ -89,6 +100,15 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: The tagged commit is on main
+        run: |
+          # "behind" or "identical" means main already contains this commit.
+          status=$(gh api "repos/${GH_REPO}/compare/main...${GITHUB_SHA}" --jq .status)
+          case "$status" in
+            identical|behind) echo "${TAG} (${GITHUB_SHA}) is on main." ;;
+            *) echo "::error::${TAG} points at ${GITHUB_SHA}, which is not on main (${status}). Release from main only."; exit 1 ;;
+          esac
+
       - name: Check the version
         run: |
           set -o pipefail
@@ -101,8 +121,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Unit tests
-        run: python -B -m unittest discover -s app -p 'test_*.py'
+      - name: Tests and repository rules
+        run: |
+          python -B -m unittest discover -s scripts
+          python -B -m unittest discover -s app -p 'test_*.py'
+          python scripts/check_repo.py
 
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -132,9 +155,10 @@ jobs:
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ env.IMAGE }}
+          flavor: |
+            latest=false
           tags: |
             type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
           labels: |
             org.opencontainers.image.title=Detour Community Edition
             org.opencontainers.image.licenses=Apache-2.0
@@ -157,6 +181,14 @@ jobs:
           DIGEST: ${{ steps.build.outputs.digest }}
         run: cosign sign --yes "${IMAGE}@${DIGEST}"
 
+      - name: Verify the signature as a user would
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          cosign verify "${IMAGE}@${DIGEST}" \
+            --certificate-identity-regexp "^https://github.com/${GITHUB_REPOSITORY}/.github/workflows/release.yml@refs/tags/v" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com > /dev/null
+
       - run: mkdir -p release
 
       - name: Generate SBOM for release
@@ -178,6 +210,9 @@ jobs:
           sha256sum detour-sh-ce-* > "detour-sh-ce-${TAG}.SHA256SUMS"
           for file in "detour-sh-ce-${TAG}.SHA256SUMS" "detour-sh-ce-${TAG}.sbom.cdx.json"; do
             cosign sign-blob --yes "$file" --bundle "$file.sigstore.json"
+            cosign verify-blob "$file" --bundle "$file.sigstore.json" \
+              --certificate-identity-regexp "^https://github.com/${GITHUB_REPOSITORY}/.github/workflows/release.yml@refs/tags/v" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com
             jq -er '.messageSignature.signature' "$file.sigstore.json" > "$file.sig"
           done
           ls -l

@@ -1,5 +1,7 @@
 # Routine version updates arrive once a month, grouped, so main changes
-# slowly. Security updates are separate and arrive as soon as they're published
+# slowly, and only for versions published at least seven days earlier, so a
+# bad release is usually pulled before it reaches this project. Security
+# updates are separate, skip the wait, and arrive as soon as they're published
 # (enable Dependabot security updates in the repository settings).
 version: 2
 updates:
@@ -7,6 +9,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ["*"]
@@ -15,6 +19,8 @@ updates:
     directory: /app
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     groups:
       python:
         patterns: ["*"]
@@ -23,6 +29,8 @@ updates:
     directory: /app
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     # Also covers the Node image that builds the portal UI.
     ignore:
       # Stay on Python 3.12 until a deliberate upgrade; take patch and digest updates only.
@@ -35,17 +43,23 @@ updates:
     directory: /app/ui-tests
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
 
   - package-ecosystem: npm
     directory: /app/ui-tests
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
 
   # The portal UI. Carbon, React and Vite arrive together once a month.
   - package-ecosystem: npm
     directory: /app/web
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     groups:
       web:
         patterns: ["*"]

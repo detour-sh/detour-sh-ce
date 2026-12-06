@@ -99,6 +99,8 @@ DETOUR_IMAGE=ghcr.io/detour-sh/detour-sh-ce:0.3.0 docker compose up -d --no-buil
 
 To check the signature first, run the `cosign verify` command from the
 [release notes](https://github.com/detour-sh/detour-sh-ce/releases).
+[docs/RELEASES.md](docs/RELEASES.md) explains what each release contains and
+how it is made.
 
 ## Connect your AI tool
 
