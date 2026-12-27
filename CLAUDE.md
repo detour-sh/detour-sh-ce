@@ -3,7 +3,7 @@
 See `CONTRIBUTING.md` for setup, tests and UI rules, and `docs/RELEASES.md` for how releases are made.
 Dev environment: `.claude/dev-env.md`.
 
-- Track work in this repository: commits, `CHANGELOG.md` and `docs/decisions/`.
+- Record what changed in this repository: commits, `CHANGELOG.md` and `docs/decisions/`. Open work is not tracked here.
 - Versioning (`docs/decisions/0002-patch-releases-by-default.md`): every release is a patch bump.
   Don't pick a minor or major version unless a maintainer asks for it; you may suggest one, with the
   reason. Don't release after each pull request: leave entries under `[Unreleased]` until a
